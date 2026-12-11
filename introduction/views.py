@@ -491,10 +491,12 @@ def bau_lab(request):
 
 
 def login_otp(request):
+    logger.info("login_otp: rendering OTP login page")
     return render(request,"Lab/BrokenAuth/otp.html")
 
 @csrf_exempt
 def Otp(request):
+    logger.info("Otp: %s request received", request.method)
     if request.method=="GET":
         email=request.GET.get('email')
         otpN=randint(100,999)
@@ -517,8 +519,10 @@ def Otp(request):
         email=request.COOKIES.get("email")
         if otp.objects.filter(email=email,otp=otpR) or otp.objects.filter(id=2,otp=otpR):
             # return HttpResponse("<h3>Login Success for email:::"+email+"</h3>")
+            logger.info("Otp: OTP verification succeeded")
             return render (request,"Lab/BrokenAuth/otp.html",{"email":email})
         else:
+            logger.warning("Otp: OTP verification failed")
             return render (request,"Lab/BrokenAuth/otp.html",{"otp":"Invalid OTP Please Try Again"})
 
 
