@@ -30,6 +30,7 @@ RUN apk add --no-cache libpq libjpeg-turbo freetype zlib \
 
 COPY --from=builder /install /usr/local
 
+RUN mkdir /app && chown app:app /app
 WORKDIR /app
 COPY --chown=app:app . /app/
 

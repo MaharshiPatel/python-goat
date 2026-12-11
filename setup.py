@@ -8,7 +8,7 @@ here = pathlib.Path(__file__).parent.resolve()
 
 # Version: use PACKAGE_VERSION env (set by CI) or fallback to default
 # CI can set e.g. 1.2.0.dev run_number or 1.2.0 for tagged releases
-_default_version = "1.2.4"
+_default_version = "1.2.5"
 version = os.environ.get("PACKAGE_VERSION", _default_version)
 
 # Get the long description from the README file  

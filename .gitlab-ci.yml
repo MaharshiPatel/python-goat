@@ -73,6 +73,18 @@ build-job:
     - docker build --build-arg BASE_IMAGE=${JF_HOST}/${DOCKER_JF_RT_REPO}/python:3.11-alpine --secret id=pip_index_url,src=/tmp/pip_index_url -t ${DOCKER_IMAGE} .
     - rm -f /tmp/pip_index_url
     - jf docker push ${DOCKER_IMAGE} ${DOCKER_JF_RT_REPO} --build-name=${JFROG_CLI_BUILD_NAME} --build-number=${JFROG_CLI_BUILD_NUMBER}
+    #### Build and push Docker image (base image pulled through alpha-docker-virtual, result pushed back to it)
+    - export DOCKER_REGISTRY="${JF_URL}/${DOCKER_JF_RT_REPO}"
+    - export DOCKER_IMAGE="${DOCKER_REGISTRY}/python-goat:${CI_PIPELINE_ID}"
+    - export BASE_IMAGE="${DOCKER_REGISTRY}/python:3.11-alpine"
+    - export JF_DOCKER_TOKEN=$(jf c export soleng${CI_JOB_ID} | base64 -d | jq -r .accessToken)
+    - echo "${JF_DOCKER_TOKEN}" | docker login "${JF_URL}" -u "${JF_USERNAME}" --password-stdin
+    - jf docker pull "${BASE_IMAGE}" --build-name="${JFROG_CLI_BUILD_NAME}" --build-number="${JFROG_CLI_BUILD_NUMBER}"
+    - export PIP_INDEX_URL="https://${JF_USERNAME}:${JF_DOCKER_TOKEN}@${JF_URL}/artifactory/api/pypi/${PYPI_JF_RT_REPO}/simple"
+    - docker build --build-arg BASE_IMAGE="${BASE_IMAGE}" --secret id=pip_index_url,env=PIP_INDEX_URL -t "${DOCKER_IMAGE}" .
+    - unset PIP_INDEX_URL
+    - jf docker push "${DOCKER_IMAGE}" --build-name="${JFROG_CLI_BUILD_NAME}" --build-number="${JFROG_CLI_BUILD_NUMBER}"
+
     - jf rt build-add-git ${JFROG_CLI_BUILD_NAME} ${JFROG_CLI_BUILD_NUMBER} ./  
     - jf rt build-collect-env ${JFROG_CLI_BUILD_NAME} ${JFROG_CLI_BUILD_NUMBER}  
     #### JFrog Build Publish
