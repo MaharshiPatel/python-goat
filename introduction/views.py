@@ -66,10 +66,14 @@ def register(request):
 #         form=UserCreationForm()
 #         return render(request,"registration/register.html",{"form":form,})
 
+logger = logging.getLogger(__name__)
+
 def home(request):
     if request.user.is_authenticated:
+        logger.info("home: rendering home page for user=%s", request.user.username)
         return render(request,'introduction/home.html',)
     else:
+        logger.info("home: unauthenticated request, redirecting to login")
         return redirect('login')
 
 ## authentication check decurator function 
