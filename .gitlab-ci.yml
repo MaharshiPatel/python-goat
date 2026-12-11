@@ -72,7 +72,7 @@ build-job:
     - echo "https://${OIDC_USER}:${OIDC_ACCESS_TOKEN}@${JF_HOST}/artifactory/api/pypi/${PYPI_JF_RT_REPO}/simple" > /tmp/pip_index_url
     - docker build --build-arg BASE_IMAGE=${JF_HOST}/${DOCKER_JF_RT_REPO}/python:3.11-alpine --secret id=pip_index_url,src=/tmp/pip_index_url -t ${DOCKER_IMAGE} .
     - rm -f /tmp/pip_index_url
-    - jf docker push ${DOCKER_IMAGE} ${DOCKER_JF_RT_REPO} --build-name=${JFROG_CLI_BUILD_NAME} --build-number=${JFROG_CLI_BUILD_NUMBER}
+    - jf docker push ${DOCKER_IMAGE} --build-name=${JFROG_CLI_BUILD_NAME} --build-number=${JFROG_CLI_BUILD_NUMBER}
 
     - jf rt build-add-git ${JFROG_CLI_BUILD_NAME} ${JFROG_CLI_BUILD_NUMBER} ./  
     - jf rt build-collect-env ${JFROG_CLI_BUILD_NAME} ${JFROG_CLI_BUILD_NUMBER}  
