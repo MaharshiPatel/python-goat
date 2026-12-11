@@ -60,6 +60,19 @@ build-job:
    
     #### Upload to Artifactory
     - jf rt upload "dist/*" "alpha-pypi-virtual/"
+
+    #### Docker build: base image pulled via alpha-docker-virtual (Docker Hub remote), result pushed back to it
+    - export JF_HOST=solenglatest.jfrog.io
+    - export OIDC_ACCESS_TOKEN=$(jf c export soleng${CI_JOB_ID} | base64 -d | jq -r .accessToken)
+    # OIDC token subject ends in /users/<name>; use it as the registry username
+    - export OIDC_USER=$(echo "${OIDC_ACCESS_TOKEN}" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq -r '.sub' | sed 's|.*/users/||')
+    - echo "${OIDC_ACCESS_TOKEN}" | docker login ${JF_HOST} -u "${OIDC_USER}" --password-stdin
+    - export DOCKER_IMAGE=${JF_HOST}/${DOCKER_JF_RT_REPO}/pygoat:${CI_PIPELINE_ID}
+    # pip inside the build resolves via alpha-pypi-virtual (passed as a build secret, not baked into layers)
+    - echo "https://${OIDC_USER}:${OIDC_ACCESS_TOKEN}@${JF_HOST}/artifactory/api/pypi/${PYPI_JF_RT_REPO}/simple" > /tmp/pip_index_url
+    - docker build --build-arg BASE_IMAGE=${JF_HOST}/${DOCKER_JF_RT_REPO}/python:3.11-alpine --secret id=pip_index_url,src=/tmp/pip_index_url -t ${DOCKER_IMAGE} .
+    - rm -f /tmp/pip_index_url
+    - jf docker push ${DOCKER_IMAGE} ${DOCKER_JF_RT_REPO} --build-name=${JFROG_CLI_BUILD_NAME} --build-number=${JFROG_CLI_BUILD_NUMBER}
     - jf rt build-add-git ${JFROG_CLI_BUILD_NAME} ${JFROG_CLI_BUILD_NUMBER} ./  
     - jf rt build-collect-env ${JFROG_CLI_BUILD_NAME} ${JFROG_CLI_BUILD_NUMBER}  
     #### JFrog Build Publish

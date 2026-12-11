@@ -1,0 +1,17 @@
+.git
+.github
+.gitlab-ci.yml
+.boost
+.boostgraph
+.vscode
+venv
+.venv
+**/__pycache__
+*.pyc
+db.sqlite3
+app.log
+dist
+build
+*.egg-info
+docs
+Solutions
